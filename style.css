@@ -1,0 +1,64 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-size: 112.5%; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #1a1d27; color: #e5e7eb; font-family: -apple-system, system-ui, Roboto, sans-serif; line-height: 1.35; }
+main, .side { max-width: 34rem; margin: 0 auto; padding: .7rem .7rem 2rem; }
+h1 { font-size: 1.5rem; margin: .5rem 0; }
+h2 { font-size: 1.05rem; margin: .8rem 0 .4rem; }
+p { margin: .3rem 0; }
+small { display: block; font-size: .82rem; font-weight: 400; color: #b6bdc9; }
+button, input { font: inherit; }
+button { min-height: 48px; min-width: 48px; border: 2px solid #4b5268; border-radius: 10px; background: #1a1d27; color: #e5e7eb; font-weight: 700; touch-action: manipulation; cursor: pointer; }
+button.valgt { background: #6354d9; border-color: #b7adff; color: #fff; }
+button.stor { display: block; width: 100%; min-height: 58px; margin-top: .6rem; background: #6354d9; border-color: #6354d9; color: #fff; font-size: 1.1rem; }
+button.stor.fare { background: #a32626; border-color: #a32626; }
+button.stille { display: block; margin: 1.6rem auto 0; background: none; border: 0; color: #b6bdc9; text-decoration: underline; font-weight: 400; }
+button.lille { padding: 0 .8rem; color: #c3bbff; }
+input { width: 100%; min-height: 48px; padding: 0 .7rem; border: 2px solid #4b5268; border-radius: 10px; background: #1a1d27; color: #fff; margin-bottom: .4rem; }
+.titel { color: #9d91ff; text-align: center; margin-top: 1.5rem; font-size: 1.8rem; }
+.midt { text-align: center; }
+.daempet { color: #b6bdc9; font-size: .9rem; }
+.panel { background: #242836; border-radius: 14px; padding: .8rem; margin: .6rem 0; }
+.raekke { display: flex; gap: .4rem; margin-top: .4rem; }
+.raekke > button { flex: 1; }
+.valgkort { display: block; width: 100%; text-align: left; margin-bottom: .4rem; padding: .5rem .7rem; }
+.valgkort.valgt small { color: #fff; }
+.fejl, #advarsel { background: #4a1d22; border: 2px solid #f87171; border-radius: 10px; padding: .6rem; font-weight: 700; }
+#advarsel { margin: .5rem; }
+.op { color: #4ade80; } .ned { color: #f87171; } .guld, button.guld { color: #fbbf24; }
+small.op { color: #4ade80; } small.ned { color: #f87171; }
+
+header { background: #1a1d27; }
+header > div { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: .2rem; }
+.navn { font-size: 1.3rem; color: #9d91ff; font-weight: 800; overflow-wrap: anywhere; }
+.post { display: flex; justify-content: space-between; align-items: center; gap: .6rem; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #3a4054; border-radius: 0; background: none; padding: .35rem .2rem; font-weight: 500; }
+.post.markeret { background: #353060; }
+.hoejre { text-align: right; white-space: nowrap; }
+.kategori { color: #b6bdc9; }
+.linje { display: flex; justify-content: space-between; gap: .6rem; padding: .35rem 0; border-bottom: 1px solid #3a4054; overflow-wrap: anywhere; }
+.besked { font-weight: 700; }
+.pokal { font-size: 3rem; text-align: center; margin: 1rem 0 0; }
+svg { display: block; width: 100%; }
+.forklaring span { display: inline-block; margin-right: .6rem; font-size: .9rem; }
+
+.bund { position: fixed; left: 0; right: 0; bottom: 0; background: #242836; border-top: 2px solid #6354d9; padding: .45rem .7rem calc(.45rem + env(safe-area-inset-bottom)); max-height: 80vh; overflow-y: auto; }
+.bund > div { max-width: 34rem; margin: 0 auto; }
+.bund .stor { margin-top: .4rem; min-height: 52px; }
+.bundhoved { display: flex; justify-content: space-between; gap: .5rem; align-items: flex-start; }
+.antalraekke input { flex: 1; min-width: 0; text-align: center; margin: 0; }
+.antalraekke > button { flex: 0 0 64px; font-size: 1.4rem; }
+button.koeb { background: #4ade80; border-color: #4ade80; color: #10240f; }
+button.saelg { background: #f87171; border-color: #f87171; color: #2a0b0b; }
+
+.avis { background: #f4efe4; color: #1c1a16; border-radius: 14px; padding: .9rem; font-family: Georgia, "Times New Roman", serif; }
+.avis h1 { text-align: center; font-size: 1.9rem; margin: 0; }
+.avis .dato { text-align: center; font-style: italic; font-size: .85rem; border-bottom: 2px solid #1c1a16; padding-bottom: .5rem; }
+.breaking { background: #8f1c1c; color: #fff8e8; border-radius: 10px; padding: .7rem; margin: .6rem 0; }
+.breaking h2 { margin: 0 0 .3rem; font-size: 1.2rem; }
+.avis .side, .avis h3 { font-size: 1.05rem; }
+.avis h3 { margin: .7rem 0 .2rem; border-bottom: 1px solid #b8b0a0; }
+.rygte, .varsel { background: #e8dec7; border-radius: 8px; padding: .6rem; margin-top: .7rem; }
+.varsel { background: #eddab3; }
+
+#lag { position: fixed; inset: 0; background: rgba(8, 9, 14, .92); overflow-y: auto; z-index: 10; }
+.boks { max-width: 26rem; margin: 15vh auto 1rem; background: #242836; border: 2px solid #6354d9; border-radius: 16px; padding: 1rem; width: calc(100% - 1.4rem); text-align: center; }
