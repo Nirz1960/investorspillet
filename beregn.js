@@ -276,14 +276,17 @@ B.brugHaendelse = function (s, p, kort) {
   return fortegn + B.heltal(Math.abs(beloeb)) + ' kr' + (kort.andel ? '' : ' i kontanter') + (mangler >= 1 ? '. ' + manglerTekst(mangler) : '');
 };
 
+// Trækker (måske) et begivenhedskort til en spiller og bruger det.
+B.traekHaendelse = function (s, p) {
+  if (B.rng() >= R.haendelseChance) return null;
+  var kort = vaelg(R.haendelser);
+  return { titel: kort.titel, tekst: kort.tekst, virkning: B.brugHaendelse(s, p, kort) };
+};
+
 function naesteSpiller(s) {
   var folk = B.mennesker(s);
   if (s.nuSpiller >= folk.length) return B.slutRunde(s);
-  s.haendelse = null;
-  if (B.rng() < R.haendelseChance) {
-    var kort = vaelg(R.haendelser);
-    s.haendelse = { titel: kort.titel, tekst: kort.tekst, virkning: B.brugHaendelse(s, folk[s.nuSpiller], kort) };
-  }
+  s.haendelse = B.traekHaendelse(s, folk[s.nuSpiller]);
   s.skaerm = 'handel';
 }
 B.begyndHandel = function (s) { if (s.skaerm !== 'avis') return; s.nuSpiller = 0; naesteSpiller(s); };

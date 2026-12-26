@@ -2,16 +2,19 @@
 (function () {
 'use strict';
 var R = window.REGLER, B = window.BEREGN;
-var VERSION = '0.2';
+var VERSION = '0.3';
 var NOEGLE = 'investor:spil';
 var app = document.getElementById('app'), lag = document.getElementById('lag'), advarsel = document.getElementById('advarsel');
-var FARVER = ['#9d91ff', '#4ade80', '#fbbf24', '#f87171', '#38bdf8'];
+var FARVER = ['#9d91ff', '#4ade80', '#fbbf24', '#f87171', '#38bdf8', '#f472b6', '#e5e7eb'];
 
 var s = null;                       // det igangværende spil
 var opsaet = { antal: 1, runder: R.standardRunder, ai: R.standardAi, navne: ['', '', '', ''], fejl: '' };
 var valgt = null, antal = '1', besked = null, lagType = null, sidsteSide = '';
+var net = null;                     // flere telefoner (flere.js)
+function paaNet() { return !!net && net.aktiv(); }
 
 function gem() {
+  if (paaNet()) return;
   try { if (s) localStorage.setItem(NOEGLE, JSON.stringify(s)); else localStorage.removeItem(NOEGLE); }
   catch (e) { vis('Spillet kan ikke gemmes på denne enhed (måske privat fane). Luk ikke siden, før I er færdige.'); }
 }
@@ -45,8 +48,8 @@ function graf(serier, hoejde) {
   }).join('') + '</svg>';
 }
 function formuegraf() {
-  return '<div class="panel">' + graf(s.vaerdier.map(function (v, i) { return { v: v, f: FARVER[i % 5] }; }), 180) +
-    '<p class="forklaring">' + s.spillere.map(function (p, i) { return '<span style="color:' + FARVER[i % 5] + '">■ ' + h(p.navn) + '</span>'; }).join(' ') + '</p></div>';
+  return '<div class="panel">' + graf(s.vaerdier.map(function (v, i) { return { v: v, f: FARVER[i % FARVER.length] }; }), 180) +
+    '<p class="forklaring">' + s.spillere.map(function (p, i) { return '<span style="color:' + FARVER[i % FARVER.length] + '">■ ' + h(p.navn) + '</span>'; }).join(' ') + '</p></div>';
 }
 
 function avis(slut) {
@@ -76,6 +79,7 @@ var SIDER = {
       }).join('') : '<p class="daempet">I spiller på skift på den samme skærm.</p>') + '</div>' +
       (o.fejl ? '<p class="fejl" role="alert">' + h(o.fejl) + '</p>' : '') +
       knap('start', 'START SPILLET', 'stor') +
+      (net ? knap('f_menu', 'Spil på hver sin telefon →', 'stor') : '') +
       '<p class="daempet midt">Version ' + VERSION + ' · Spillet gemmes kun på denne enhed.</p>';
   },
   avis: function () { return avis() + knap('tilhandel', 'VIDERE TIL HANDEL →', 'stor') + knap('nytspil', 'Afbryd og start forfra', 'stille'); },
@@ -120,7 +124,8 @@ var SIDER = {
       return '<div class="linje"><b>' + (i + 1) + '. ' + h(e.navn) + '</b><span class="hoejre">' + kr(e.formue) + '<small class="' + farve(e.formue - R.startKontant) + '">' + tegn(e.formue - R.startKontant) + '</small></span></div>';
     }).join('') + '</div><h2>FORMUEUDVIKLING</h2>' + formuegraf() +
       s.kommentarer.map(function (k) { return '<div class="panel"><b class="guld">💬 ' + h(k.navn) + ':</b><p><i>”' + h(k.tekst) + '”</i></p></div>'; }).join('') +
-      knap('naeste', 'NÆSTE RUNDE (' + (s.runde + 1) + '/' + s.runderIalt + ') →', 'stor') + knap('nytspil', 'Afbryd og start forfra', 'stille');
+      (paaNet() && !net.erVaert() ? '<p class="midt">Venter på, at værten starter næste runde.</p>' : knap('naeste', 'NÆSTE RUNDE (' + (s.runde + 1) + '/' + s.runderIalt + ') →', 'stor')) +
+      knap('nytspil', paaNet() ? 'Forlad spillet' : 'Afbryd og start forfra', 'stille');
   },
   slut: function () {
     var l = B.stilling(s), u = B.udmaerkelser(s);
@@ -143,7 +148,9 @@ var SIDER = {
 
 function tegnLag() {
   var ud = '';
-  if (lagType === 'bekraeft') ud = '<div class="boks" role="dialog" aria-modal="true"><h2>Start forfra?</h2><p>Det igangværende spil slettes og kan ikke hentes igen.</p>' + knap('ja', 'Ja, slet spillet', 'stor fare') + knap('nej', 'Nej, spil videre', 'stor') + '</div>';
+  var netlag = paaNet() ? net.lag(lagType) : null;
+  if (netlag) ud = netlag;
+  else if (lagType === 'bekraeft') ud = '<div class="boks" role="dialog" aria-modal="true"><h2>Start forfra?</h2><p>Det igangværende spil slettes og kan ikke hentes igen.</p>' + knap('ja', 'Ja, slet spillet', 'stor fare') + knap('nej', 'Nej, spil videre', 'stor') + '</div>';
   else if (lagType === 'avis' && s) ud = '<div class="side">' + avis() + knap('lukavis', 'LUK AVISEN', 'stor') + '</div>';
   else if (s && s.skaerm === 'handel' && s.haendelse) ud = '<div class="boks" role="alertdialog" aria-modal="true"><p class="navn">' + h(B.mennesker(s)[s.nuSpiller].navn) + '</p><h2>' + h(s.haendelse.titel) + '</h2><p>' + h(s.haendelse.tekst) + '</p><p><b>' + h(s.haendelse.virkning) + '</b></p>' + knap('okhaendelse', 'OK', 'stor') + '</div>';
   lag.innerHTML = ud; lag.hidden = !ud;
@@ -151,10 +158,10 @@ function tegnLag() {
 }
 
 function tegnSide() {
-  var navn = s ? s.skaerm : 'start';
+  var navn = paaNet() ? net.side(s) : (s ? s.skaerm : 'start');
   var noegle = s ? navn + s.runde + '-' + s.nuSpiller : navn;
   var y = window.scrollY;
-  app.innerHTML = SIDER[navn]();
+  app.innerHTML = paaNet() ? net.pynt(navn, SIDER[navn]()) : SIDER[navn]();
   app.className = navn === 'handel' ? 'medbund' : '';
   tegnLag();
   var bund = app.querySelector('.bund');
@@ -225,6 +232,7 @@ document.addEventListener('click', function (e) {
     if (Date.now() - sidsteSpring < 500) return;
     sidsteSpring = Date.now();
   }
+  if (net && net.haandter(navn, b.dataset.v)) return;
   HANDLINGER[navn](b.dataset.v);
   if (navn !== 'antalspillere' && navn !== 'runder' && navn !== 'ai') gem();
   tegnSide();
@@ -232,11 +240,21 @@ document.addEventListener('click', function (e) {
 document.addEventListener('input', function (e) {
   if (e.target.dataset.navn !== undefined) opsaet.navne[+e.target.dataset.navn] = e.target.value;
   if (e.target.id === 'antal') antal = e.target.value;
+  if (net && e.target.dataset.f) net.skriv(e.target.dataset.f, e.target.value);
 });
 // Hvis spillet er åbent i to faner, følger denne fane den anden.
-window.addEventListener('storage', function (e) { if (e.key === NOEGLE) { s = hent(); lagType = null; nulstilValg(); tegnSide(); } });
+window.addEventListener('storage', function (e) { if (e.key === NOEGLE && !paaNet()) { s = hent(); lagType = null; nulstilValg(); tegnSide(); } });
 
-s = hent();
+net = window.FLERE ? window.FLERE({
+  h: h, knap: knap, tegnSide: function () { tegnSide(); },
+  spil: function () { return s; }, saetSpil: function (x) { s = x; },
+  valgt: function () { return valgt; }, antal: function () { return antal; },
+  nulstil: nulstilValg, saetBesked: function (b) { besked = b; },
+  lukLag: function () { lagType = null; }, genskabLokalt: function () { s = hent(); }
+}) : null;
+if (net) { Object.assign(SIDER, net.SIDER); net.genoptag(); }
+if (!paaNet()) s = hent();
 tegnSide();
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
+// Prøveudgaven på 127.0.0.1 må ikke lægge gamle filer i lager.
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && location.hostname !== '127.0.0.1') navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
