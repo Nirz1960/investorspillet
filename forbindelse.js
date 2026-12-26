@@ -37,6 +37,8 @@ function aabn(m) {
     var x = JSON.parse(e.data);
     g.sidst = Date.now(); forsoeg = 0; naeste = 0;
     if (x.t === 'fejl') { g.fatal = { fejl: x.fejl, status: x.status }; g.forste.splice(0).forEach(function (v) { v.ja(g.fatal); }); return; }
+    if (x.t === 'chat') { if (window.FORBINDELSE.paaChat) window.FORBINDELSE.paaChat(m.token, x); return; }
+    if (x.t === 'chatsvar') { var c = g.venter.get('chat ' + x.cid); if (c) { g.venter.delete('chat ' + x.cid); c.ja(x); } return; }
     if (x.t === 'liv') { if (g.visning && g.visning.v === x.v) g.visning.deltagere = x.deltagere; return; }
     if (x.visning && (!g.visning || x.visning.v >= g.visning.v)) g.visning = x.visning;
     if (x.t === 'svar') { var v = g.venter.get(x.aid); if (v) { g.venter.delete(x.aid); v.ja({ besked: x.besked, visning: x.visning }); } }
@@ -75,6 +77,16 @@ window.FORBINDELSE = {
       var ur = setTimeout(function () { g.venter.delete(h.aid); nej(new Error('intet svar')); }, 5000);
       g.venter.set(h.aid, { ja: function (x) { clearTimeout(ur); ja(x); }, nej: function () { clearTimeout(ur); nej(new Error('afbrudt')); } });
       g.ws.send(JSON.stringify({ t: 'h', h: h }));
+    });
+  },
+  // Send en chatbesked. Svaret er {fejl: null} eller {fejl: 'tekst'}.
+  chat: function (m, cid, tekst) {
+    var g = sikre(m);
+    if (!g || g.ws.readyState !== 1 || !g.visning || !navigator.onLine) return Promise.reject(new Error('ingen forbindelse'));
+    return new Promise(function (ja, nej) {
+      var noegle = 'chat ' + cid, ur = setTimeout(function () { g.venter.delete(noegle); nej(new Error('intet svar')); }, 5000);
+      g.venter.set(noegle, { ja: function (x) { clearTimeout(ur); ja(x); }, nej: function () { clearTimeout(ur); nej(new Error('afbrudt')); } });
+      g.ws.send(JSON.stringify({ t: 'chat', cid: cid, tekst: tekst }));
     });
   },
   vaagn: function () { forsoeg = 0; naeste = 0; if (f && f.ws.readyState === 1 && f.visning) f.ws.send(JSON.stringify({ t: 'se', v: f.visning.v })); },

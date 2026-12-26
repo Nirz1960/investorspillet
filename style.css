@@ -66,3 +66,25 @@ button.saelg { background: #f87171; border-color: #f87171; color: #2a0b0b; }
 button:disabled { opacity: .45; cursor: default; }
 #lag { position: fixed; inset: 0; background: rgba(8, 9, 14, .92); overflow-y: auto; z-index: 10; }
 .boks { max-width: 26rem; margin: 15vh auto 1rem; background: #242836; border: 2px solid #6354d9; border-radius: 16px; padding: 1rem; width: calc(100% - 1.4rem); text-align: center; }
+
+/* Chat: ligger i sit eget lag, så en ny besked aldrig tegner spillet om. */
+body.medchat { padding-top: calc(56px + env(safe-area-inset-top)); }
+body.medchat #lag { padding-top: calc(56px + env(safe-area-inset-top)); }
+#chatlinje { position: fixed; left: 0; right: 0; top: 0; z-index: 11; display: flex; justify-content: flex-end; background: #1a1d27; border-bottom: 1px solid #3a4054; padding: calc(3px + env(safe-area-inset-top)) .7rem 3px; }
+#chatlinje button { padding: 0 1rem; }
+.ulaest { display: inline-block; min-width: 1.5em; margin-left: .4rem; border-radius: 1em; background: #dc2626; color: #fff; padding: 0 .35em; }
+#chat { position: fixed; left: 0; right: 0; top: 0; height: 100vh; height: 100dvh; z-index: 20; display: flex; flex-direction: column; background: #1a1d27; padding: env(safe-area-inset-top) .7rem env(safe-area-inset-bottom); }
+#chat > * { width: 100%; max-width: 34rem; margin-left: auto; margin-right: auto; }
+.chathoved { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; }
+.chathoved h2 { margin: 0; }
+.chathoved button { padding: 0 1rem; }
+.chatliste { flex: 1; min-height: 3rem; overflow-y: auto; overscroll-behavior: contain; }
+.boble { width: fit-content; max-width: 85%; background: #242836; border-radius: 12px; padding: .4rem .7rem; margin: .4rem 0; overflow-wrap: anywhere; }
+.boble.min { margin-left: auto; background: #353060; }
+.boble b { display: block; font-size: .82rem; color: #c3bbff; }
+.hurtige { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; }
+.hurtige button { font-weight: 500; font-size: .92rem; }
+.skriv { display: flex; gap: .4rem; padding: .4rem 0; }
+.skriv input { flex: 1; min-width: 0; margin: 0; font-size: 1rem; }
+.skriv button { background: #6354d9; border-color: #6354d9; padding: 0 1rem; }
+#chat.skriver .hurtige, #chat.skriver .chatnote { display: none; }    /* plads til skærmtastaturet */

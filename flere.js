@@ -10,11 +10,14 @@ var v = null;          // seneste svar fra serveren
 var form = { navn: '', kode: (new URLSearchParams(location.search).get('kode') || '').toUpperCase().slice(0, 6), runder: R.standardRunder, ai: '', fejl: '' };
 var optaget = false, offline = false, ur = null, sidsteAftryk = '', slutBesked = '';
 
+var chat = window.CHAT(function (cid, tekst) { return mig ? F.chat(mig, cid, tekst) : Promise.reject(new Error('intet spil')); });
+F.paaChat = function (token, x) { if (mig && mig.token === token && tilstand === 'spil') chat.modtag(token, x); };
+
 function laes(lager) { try { return JSON.parse(lager.getItem(NOEGLE)); } catch (e) { return null; } }
 function husk() {
   try { if (mig) { sessionStorage.setItem(NOEGLE, JSON.stringify(mig)); localStorage.setItem(NOEGLE, JSON.stringify(mig)); } else { sessionStorage.removeItem(NOEGLE); } } catch (e) { /* privat fane: virker, til fanen lukkes */ }
 }
-function glem() { var m = mig; mig = v = null; husk(); try { var l = laes(localStorage); if (l && m && l.token === m.token) localStorage.removeItem(NOEGLE); } catch (e) { /* intet */ } clearTimeout(ur); F.luk(); }
+function glem() { var m = mig; mig = v = null; husk(); try { var l = laes(localStorage); if (l && m && l.token === m.token) localStorage.removeItem(NOEGLE); } catch (e) { /* intet */ } clearTimeout(ur); F.luk(); chat.skjul(); }
 function ingenForbindelse() {
   return !navigator.onLine ? 'Ingen forbindelse til nettet.' : 'Serveren svarer ikke. Det kan være, at dagens gratisgrænse er nået (den nulstilles kl. 01, om sommeren kl. 02). Spil på én skærm virker stadig.';
 }
@@ -53,7 +56,7 @@ function hent(straks) {
 function tegn(automatisk) {
   if (v) opdater();
   var aftryk = JSON.stringify([offline, optaget, v && v.spil, v && v.deltagere, v && v.kort, slutBesked]);
-  if (automatisk && (aftryk === sidsteAftryk || (document.activeElement && document.activeElement.tagName === 'INPUT'))) return;
+  if (automatisk && (aftryk === sidsteAftryk || (document.activeElement && document.activeElement.tagName === 'INPUT' && document.getElementById('app').contains(document.activeElement)))) return;   // skrivning i chatten stopper ikke spillet
   sidsteAftryk = aftryk;
   app.tegnSide();
 }

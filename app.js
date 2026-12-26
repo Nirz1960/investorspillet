@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 var R = window.REGLER, B = window.BEREGN;
-var VERSION = '0.3';
+var VERSION = '0.4';
 var NOEGLE = 'investor:spil';
 var app = document.getElementById('app'), lag = document.getElementById('lag'), advarsel = document.getElementById('advarsel');
 var FARVER = ['#9d91ff', '#4ade80', '#fbbf24', '#f87171', '#38bdf8', '#f472b6', '#e5e7eb'];
@@ -167,7 +167,7 @@ function tegnSide() {
   var bund = app.querySelector('.bund');
   app.style.paddingBottom = bund ? bund.offsetHeight + 16 + 'px' : '';
   window.scrollTo(0, noegle === sidsteSide ? y : 0);
-  sidsteSide = noegle;
+  sidsteSide = app.dataset.side = noegle;
 }
 
 function sig(ok, ja, nej) { besked = ok ? { type: 'op', tekst: ja } : { type: 'ned', tekst: nej }; }

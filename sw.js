@@ -1,6 +1,6 @@
 // Gemmer spillet på enheden, så det virker uden net. RET versionsnavnet ved hver ny udgave.
-var CACHE = 'investor-v0.3';
-var FILER = ['./', 'index.html', 'style.css', 'regler.js', 'nyheder.js', 'beregn.js', 'qr.js', 'forbindelse.js', 'flere.js', 'app.js', 'manifest.json', 'ikon-180.png', 'ikon-512.png'];
+var CACHE = 'investor-v0.4';
+var FILER = ['./', 'index.html', 'style.css', 'regler.js', 'nyheder.js', 'beregn.js', 'qr.js', 'forbindelse.js', 'chat.js', 'flere.js', 'app.js', 'manifest.json', 'ikon-180.png', 'ikon-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILER.map(function (f) { return new Request(f, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
